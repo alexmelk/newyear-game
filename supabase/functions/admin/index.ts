@@ -5,6 +5,7 @@
 //   replay  — {id} → полный реплей для просмотра
 //   hide/show/delete — {id}
 //   verify  — {id} → снять флаг suspicious и обнулить жалобы (проверка пройдена)
+//   set     — {id, name?, score?} → правка имени/очков (например, опечатку в имени)
 //   dev     — подтверждение пароля для меню разработчика в игре (client)
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -54,6 +55,25 @@ Deno.serve(async (req) => {
       const r = await rest("scores?id=eq." + id, {
         method: "PATCH", headers: { prefer: "return=minimal" },
         body: JSON.stringify({ hidden: action === "hide" }),
+      });
+      return json({ ok: r.ok });
+    }
+    if (action === "set") {
+      const patch: Record<string, unknown> = {};
+      if (body.name !== undefined) {
+        const nm = String(body.name).replace(/[<>&"'\\]/g, "").trim().slice(0, 24);
+        if (!nm) return json({ error: "empty name" }, 400);
+        patch.name = nm;
+      }
+      if (body.score !== undefined) {
+        const sc = Math.round(Number(body.score));
+        if (!Number.isFinite(sc) || sc < 0 || sc > 999999) return json({ error: "bad score" }, 400);
+        patch.score = sc;
+      }
+      if (!Object.keys(patch).length) return json({ error: "nothing to set" }, 400);
+      const r = await rest("scores?id=eq." + id, {
+        method: "PATCH", headers: { prefer: "return=minimal" },
+        body: JSON.stringify(patch),
       });
       return json({ ok: r.ok });
     }

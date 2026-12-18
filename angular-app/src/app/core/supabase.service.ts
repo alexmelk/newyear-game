@@ -194,10 +194,10 @@ export class SupabaseService {
     } catch { throw new Error("network"); }
   }
 
-  async admin(action: string, id: any, pass: string): Promise<any> {
+  async admin(action: string, id: any, pass: string, extra?: Record<string, any>): Promise<any> {
     const r = await fetch(SUPABASE_URL + "/functions/v1/admin", {
       method: "POST", headers: { ...this.headers, "x-admin-pass": pass },
-      body: JSON.stringify({ action, id }),
+      body: JSON.stringify({ action, id, ...(extra || {}) }),
     });
     const j = await r.json().catch(() => null);
     if (!r.ok) throw new Error((j && j.error) || "http " + r.status);

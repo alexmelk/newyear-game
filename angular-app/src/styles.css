@@ -104,6 +104,9 @@ button:active { transform: scale(.97); }
 .admWrap table { border-collapse: collapse; width: 100%; max-width: 980px; font-size: 14px; }
 .admWrap th { color: #8fa0d8; text-align: left; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid #2a3a6a; }
 .admWrap td { padding: 7px 8px; border-bottom: 1px solid rgba(255, 255, 255, .06); vertical-align: middle; }
+.admWrap td input { width: 160px; padding: 5px 9px; font-size: 14px; border-radius: 7px; }
+.admWrap td input.scIn { width: 92px; }
+.admWrap tr.editRow td { background: rgba(255, 215, 94, .07); }
 .admWrap tbody tr:nth-child(odd) td { background: rgba(255, 255, 255, .03); }
 .admWrap tr.hiddenRow td { opacity: .45; }
 .admWrap .sc { font-weight: 700; color: #ffd75e; }

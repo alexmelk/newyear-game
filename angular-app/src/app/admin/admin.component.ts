@@ -27,10 +27,18 @@ import { VERSION } from "../core/config";
       <thead><tr><th>Дата</th><th>Имя</th><th>Очки</th><th>Реплей</th><th>Статус</th><th>Действия</th></tr></thead>
       <tbody>
         <tr *ngIf="!rows.length"><td colspan="6" class="empty">— {{ rowsEmptyMsg }} —</td></tr>
-        <tr *ngFor="let r of rows" [class.hiddenRow]="r.hidden">
+        <tr *ngFor="let r of rows" [class.hiddenRow]="r.hidden" [class.editRow]="editId === r.id">
           <td>{{ fmtDate(r.created_at || '') }}</td>
-          <td>{{ r.name }}</td>
-          <td class="sc">{{ r.score }}</td>
+          <td>
+            <input *ngIf="editId === r.id" [(ngModel)]="editName" maxlength="24" autocomplete="off"
+                   (keydown.enter)="saveEdit(r)" (keydown.escape)="cancelEdit()">
+            <ng-container *ngIf="editId !== r.id">{{ r.name }}</ng-container>
+          </td>
+          <td class="sc">
+            <input *ngIf="editId === r.id" class="scIn" type="number" min="0" max="999999" [(ngModel)]="editScore"
+                   (keydown.enter)="saveEdit(r)" (keydown.escape)="cancelEdit()">
+            <ng-container *ngIf="editId !== r.id">{{ r.score }}</ng-container>
+          </td>
           <td>{{ r.replay_bytes ? (r.replay_bytes / 1024 | number:'1.0-0') + 'KB' : '—' }}</td>
           <td>
             <span class="badge" *ngIf="r.reports">🚨 {{ r.reports }}</span>
@@ -39,16 +47,25 @@ import { VERSION } from "../core/config";
             <span class="badge ok" *ngIf="!r.hidden">в борде</span>
           </td>
           <td class="acts">
-            <button class="sec" *ngIf="r.replay_bytes" (click)="view(r.id!)">▶</button>
-            <button class="sec" (click)="act(r, r.hidden ? 'show' : 'hide')">{{ r.hidden ? '👁' : '🚫' }}</button>
-            <button class="sec" *ngIf="r.suspicious || r.reports" (click)="act(r, 'verify')">✓</button>
-            <button class="sec" (click)="act(r, 'del')">✖</button>
+            <ng-container *ngIf="editId === r.id; else rowActs">
+              <button (click)="saveEdit(r)">💾</button>
+              <button class="sec" (click)="cancelEdit()">отмена</button>
+            </ng-container>
+            <ng-template #rowActs>
+              <button class="sec" *ngIf="r.replay_bytes" (click)="view(r.id!)">▶</button>
+              <button class="sec" (click)="startEdit(r)">✏</button>
+              <button class="sec" (click)="act(r, r.hidden ? 'show' : 'hide')">{{ r.hidden ? '👁' : '🚫' }}</button>
+              <button class="sec" *ngIf="r.suspicious || r.reports" (click)="act(r, 'verify')">✓</button>
+              <button class="sec" (click)="act(r, 'del')">✖</button>
+            </ng-template>
           </td>
         </tr>
       </tbody>
     </table>
     <div class="note">
       ▶ — открыть реплей в игре (топ-3 тоже видят эту кнопку на общем борде).<br>
+      ✏ — исправить имя/очки (например, опечатку в имени). Помните: запись при этом перестаёт сходиться с
+      реплеем по очкам, так что правьте только явно «бумажные» ошибки, а не реальные результаты.<br>
       ⚠ «подозрительный» — аномальная плотность очков (&gt;35/сек); «✓ проверить» снимает флаг и обнуляет жалобы, если вручную всё ок.<br>
       🚨 — жалобы от игроков («Читер!» при просмотре реплея); записи с жалобами показываются первыми.<br>
       🚫 Скрытые записи не попадают в общий борд, но остаются в базе с реплеем. ✖ — полное удаление.<br>
@@ -65,6 +82,11 @@ export class AdminComponent implements OnInit {
   statusErr = false;
   rows: ScoreRow[] = [];
   rowsEmptyMsg = "нужно войти";
+  // инлайн-редактирование строки (имя/очки)
+  editId: number | string | null = null;
+  editName = "";
+  editScore: number | null = null;
+  private orig: ScoreRow | null = null;
 
   constructor(private sb: SupabaseService) {}
   ngOnInit() {
@@ -78,7 +100,8 @@ export class AdminComponent implements OnInit {
   }
   private setStatus(t: string, err = false) { this.status = t; this.statusErr = err; }
 
-  async refresh() {
+  async refresh(keepEdit = false) {
+    if (!keepEdit) this.cancelEdit();
     sessionStorage.setItem("xmasAdminPass", this.pass);
     if (!this.pass) { this.setStatus("Введите пароль"); return; }
     this.setStatus("Загружаю…");
@@ -95,6 +118,26 @@ export class AdminComponent implements OnInit {
   }
 
   view(id: number | string) { window.open("?replay=" + encodeURIComponent(id), "_blank"); }
+
+  startEdit(r: ScoreRow) {
+    this.editId = r.id!; this.editName = r.name; this.editScore = r.score; this.orig = { ...r };
+  }
+  cancelEdit() { this.editId = null; this.orig = null; }
+  async saveEdit(r: ScoreRow) {
+    const name = (this.editName || "").trim();
+    const score = Math.round(Number(this.editScore));
+    if (!name) { this.setStatus("Имя не может быть пустым", true); return; }
+    if (!(score >= 0 && score <= 999999)) { this.setStatus("Очки — целое число 0…999999", true); return; }
+    if (!this.orig || (name === this.orig.name && score === this.orig.score)) { this.cancelEdit(); return; }
+    if (score !== this.orig.score &&
+        !confirm("При смене очков реплей (▶) перестанет сходиться с результатом. Сохранить?")) return;
+    try {
+      await this.sb.admin("set", r.id, this.pass, { name, score });
+      this.cancelEdit();
+      this.setStatus("Запись обновлена ✓");
+      await this.refresh(true);
+    } catch (e: any) { this.setStatus("Ошибка: " + e.message, true); }
+  }
 
   async act(r: ScoreRow, a: string) {
     try {
