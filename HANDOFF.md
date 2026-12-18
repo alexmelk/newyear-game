@@ -76,7 +76,7 @@ SETUP-Supabase.md        — настройки БД/функций/RPC
 
 ## 5. Правила submit-score (не ломать без перезалива функции)
 
-Сумма ev == score ("g"=10, "b"=50, "h"=0); пики hits 3..5; `dur` 3..86400 и `|dur−elapsed| ≤ 2`; `elapsed > 1800` → отклонить (лимит подняли с 900 в v2.9.1 — функция перезалита, deploy 201); `inputs/ev ≤ 6000`; `score/dur > 35` → suspect на модерацию; roundId сверяется (start-round выдаёт `{roundId, seed}`, одноразовый). Любая правка `supabase/functions/submit-score/index.ts` требует `node scripts/deploy-function.js …` — live-версия должна совпадать с репо.
+**v2.2 (18.12.2026): расхождение суммы событий с очками больше НЕ отклоняет подачу** — такие записи принимаются с флагом `suspicious` (модератор решает в админке). Причина: ложные отказы честных мобильных игр («score != replay events»). Неизвестные типы событий в `ev` теперь игнорируются, а не отклоняются. Оставшиеся блокирующие проверки: roundId существует/не использован/не просрочен (elapsed ≤ 1800 c), `seed` реплея == серверному, пики hits 3..5, `dur` 3..86400 и `|dur−elapsed| ≤ 2`… (безопасные структурные), `inputs/ev ≤ 6000`, replay-размер, «impossible score» (score ≤ time·60+200), анти-спам 6/имя/10 мин. Плотность `score/dur > 35` — тоже только флаг. Любая правка `supabase/functions/submit-score/index.ts` требует `node scripts/deploy-function.js <SBP_TOKEN> submit-score` — live-версия должна совпадать с репо (проверено живой подачей: mismatch → 200 + suspicious).
 
 ## 6. iOS/WebKit: установленные эмпирически пилюли
 

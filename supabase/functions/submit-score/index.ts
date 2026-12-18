@@ -1,9 +1,9 @@
-// submit-score v2.1: приём результата ТОЛЬКО для зарегистрированного раунда.
+// submit-score v2.2: приём результата ТОЛЬКО для зарегистрированного раунда.
 // Проверки: раунд существует, не использован, не просрочен; replay привязан
-// к серверному seed; сумма событий == score; hits == 3..5 (с v6 сердечками
-// жизни могут быть добраны до 5); время реплея == реальному времени с момента
-// старта; плюс прежние потолки и анти-спам.
-// Replay хранится в таблице и доступен для просмотра (топ) и модерации.
+// к серверному seed; hits == 3..5; время реплея == реальному. Сумма событий
+// и плотность очков больше НЕ отклоняют подачу — только флаг suspicious
+// (модератор решает). Replay хранится в таблице и доступен для просмотра
+// (топ) и модерации.
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -64,6 +64,7 @@ Deno.serve(async (req) => {
     if (round.used) return json({ error: "round already used" }, 400);
 
     // --- replay: parse + привязка к серверному seed + сверка событий ---
+    let sumMismatch = false;
     let rp: any = null;
     try { rp = JSON.parse(replayStr); } catch { return json({ error: "replay not json" }, 400); }
     if (!rp || typeof rp !== "object") return json({ error: "bad replay" }, 400);
@@ -80,9 +81,11 @@ Deno.serve(async (req) => {
       if (e[1] === "g") sum += 10;            // обычный подарок
       else if (e[1] === "b") sum += 50;       // бонус-звезда
       else if (e[1] === "h") hits++;          // попадание снежка
-      else return json({ error: "bad event type" }, 400);
+      // неизвестный тип события — игнорируем (новые версии клиента могут добавлять свои)
     }
-    if (sum !== score) return json({ error: "score != replay events" }, 400);
+    // Совпадение суммы событий с очками больше НЕ блокирует сохранение
+    // (были ложные отказы честных мобильных игр) — только флаг на модерацию.
+    if (sum !== score) sumMismatch = true;
     if (hits < 3 || hits > 5) return json({ error: "replay not finished" }, 400);   // 3 базовых + до 2 от сердечек (макс жизней 5)
 
     // --- временное окно: сколько реально прошло с момента старта раунда ---
@@ -101,7 +104,7 @@ Deno.serve(async (req) => {
       if (Array.isArray(rows) && rows.length >= 6) return json({ error: "too many requests" }, 429);
     }
 
-    const suspicious = score / Math.max(1, dur) > 35; // аномальная плотность очков -> на модерацию
+    const suspicious = sumMismatch || score / Math.max(1, dur) > 35; // расхождение суммы/плотность очков -> на модерацию, но НЕ блокирует
 
     const ins = await rest("scores?columns=name,score,date,created_at,replay,replay_bytes,hidden,suspicious,round_id,client_id", {
       method: "POST",
