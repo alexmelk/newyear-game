@@ -129,8 +129,6 @@ export class AdminComponent implements OnInit {
     if (!name) { this.setStatus("Имя не может быть пустым", true); return; }
     if (!(score >= 0 && score <= 999999)) { this.setStatus("Очки — целое число 0…999999", true); return; }
     if (!this.orig || (name === this.orig.name && score === this.orig.score)) { this.cancelEdit(); return; }
-    if (score !== this.orig.score &&
-        !confirm("При смене очков реплей (▶) перестанет сходиться с результатом. Сохранить?")) return;
     try {
       await this.sb.admin("set", r.id, this.pass, { name, score });
       this.cancelEdit();
