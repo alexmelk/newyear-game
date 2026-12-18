@@ -61,7 +61,7 @@ button:active { transform: scale(.97); }
 .score-line { font-size: 26px; margin: 8px 0 2px; color: #fff; }
 .record { font-size: 15px; color: #ffd75e; margin-bottom: 14px; }
 .bTitle { font-size: 16px; font-weight: 700; color: #fff; margin: 16px 0 6px; }
-.board { max-height: 210px; overflow-y: auto; text-align: left; margin-bottom: 6px; }
+.board { max-height: max(210px, 38vh); overflow-y: auto; text-align: left; margin-bottom: 6px; }
 .bRow { display: flex; gap: 10px; padding: 5px 10px; border-radius: 8px; font-size: 15px; color: #dfe7ff; }
 .bRow:nth-child(odd) { background: rgba(255, 255, 255, .05); }
 .bRow.me { background: rgba(255, 215, 94, .18); color: #ffd75e; font-weight: 700; }

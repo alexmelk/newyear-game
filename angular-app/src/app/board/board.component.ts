@@ -3,7 +3,7 @@ import { CommonModule } from "@angular/common";
 import { ScoreRow } from "../core/supabase.service";
 
 /**
- * Таблица рекордов: топ-10, подсветка своей строки, зелёная точка «онлайн»,
+ * Таблица рекордов: топ-100 (скролл), подсветка своей строки, зелёная точка «онлайн»,
  * ▶ у топ-3 — просмотр реплея. (Порт boardHTML() из single-file версии.)
  */
 @Component({
@@ -14,7 +14,7 @@ import { ScoreRow } from "../core/supabase.service";
     <div *ngIf="error" class="bEmpty">{{ error }}</div>
     <div *ngIf="!error && rows.length === 0" class="bEmpty">Пока пусто — стань первым! 🎄</div>
     <ng-container *ngIf="!error">
-      <div class="bRow" *ngFor="let e of rows.slice(0, 10); let i = index; trackBy: track"
+      <div class="bRow" *ngFor="let e of rows.slice(0, 100); let i = index; trackBy: track"
            [class.me]="i === meIdx">
         <span class="bRank">{{ i + 1 }}.</span>
         <span class="bName">{{ e.name }}</span>
@@ -37,7 +37,7 @@ export class BoardComponent implements OnChanges {
   ngOnChanges(_: SimpleChanges) {
     this.meIdx = -1;
     if (this.myKey) {
-      const top = this.rows.slice(0, 10);
+      const top = this.rows.slice(0, 100);
       for (let i = 0; i < top.length; i++) {
         if (top[i].name + "|" + top[i].score === this.myKey) { this.meIdx = i; break; }
       }

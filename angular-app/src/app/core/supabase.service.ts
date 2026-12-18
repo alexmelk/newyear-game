@@ -81,7 +81,7 @@ export class SupabaseService {
       try {
         const cutoff = encodeURIComponent(new Date(Date.now() - 70 * 1000).toISOString());
         const [r, pr] = await Promise.all([
-          fetch(SUPABASE_URL + "/rest/v1/scores?select=id,name,score,date,client_id&hidden=eq.false&order=score.desc&limit=20", { headers: this.headers }),
+          fetch(SUPABASE_URL + "/rest/v1/scores?select=id,name,score,date,client_id&hidden=eq.false&order=score.desc&limit=100", { headers: this.headers }),
           fetch(SUPABASE_URL + "/rest/v1/presence?select=client_id&seen_at=gte." + cutoff, { headers: this.headers }),
         ]);
         if (r.ok) {
@@ -105,7 +105,7 @@ export class SupabaseService {
   private pushLocal(item: ScoreRow) {
     this.board.push(item);
     this.board.sort((a, b) => b.score - a.score);
-    this.board = this.board.slice(0, 50);
+    this.board = this.board.slice(0, 100);
     localStorage.setItem("xmasTop", JSON.stringify(this.board));
   }
 

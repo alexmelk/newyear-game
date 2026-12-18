@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ used: true }),
     });
 
-    const top = await rest("scores?select=id,name,score,date,client_id&hidden=eq.false&order=score.desc&limit=20");
+    const top = await rest("scores?select=id,name,score,date,client_id&hidden=eq.false&order=score.desc&limit=100");
     return json(top.ok ? await top.json() : []);
   } catch {
     return json({ error: "invalid request" }, 400);

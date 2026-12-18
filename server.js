@@ -8,7 +8,7 @@ const path = require("path");
 
 const DIR = __dirname;
 const FILE = path.join(DIR, "scores.json");
-const TOP = 20;
+const TOP = 100;
 
 let scores = [];
 try { scores = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (e) { scores = []; }
@@ -20,7 +20,7 @@ function save() {
 }
 function sortCut() {
   scores.sort((a, b) => b.score - a.score || a.date.localeCompare(b.date));
-  scores = scores.slice(0, 50);
+  scores = scores.slice(0, 200);
 }
 function json(res, code, data) {
   res.writeHead(code, {

@@ -42,7 +42,7 @@ angular-app/
                                   submitScore (честные отказы + reason), ensureCid (try/catch), ping
   src/app/game/game.component.ts — UI-обвязка: save() c REASONS-подписями, MP3-плеер
                                   (tryStartMp3/nextTrack/syncMp3Volume), replay-хуки, openReplay
-  src/app/board/board.component.ts — топ-10, ▶ у топ-3
+  src/app/board/board.component.ts — топ-100 (скролл), ▶ у топ-3
   src/app/admin/…               — пароль, жалоб, модерация, ✏-правка имени/очков (v2.9.4)
   src/styles.css                — #sndBtn top:84px, #trkBtn top:130px, right:12px;
                                   @media(max-width:600px){#trkBtn{display:none}}
