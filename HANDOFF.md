@@ -1,6 +1,6 @@
 # ХЕНДОФФ — игра «Дед Мороз» (newyear-game)
 
-Срез состояния: **v2.9.3**, 13.11.2026. Цель файла — продолжить работу с чистого листа на другом компьютере.
+Срез состояния: **v2.9.4**, 13.11.2026. Цель файла — продолжить работу с чистого листа на другом компьютере.
 
 ---
 
@@ -12,7 +12,8 @@
 - **Анти-чит**: сервер выдаёт `round(seed)` → клиент играет и шлёт результат + **реплей** (входной таймлайн + события). Edge-функция `submit-score` проверяет инварианты; рейтинг в Supabase. Топ-3 имеют кнопку ▶ (просмотр реплея, симуляция движком один-в-один) и жалобу 🚨 (модерация через #/admin).
 - **Музыка**: 3 MP3-трека (`angular-app/src/assets/music/`), автоплей по первому жесту, кнопка переключения трека; при MP3 синтеж-мелодия движка выключается, SFX остаются.
 - **Live**: https://alexmelk.github.io/newyear-game/ · админка: `#/` → #/admin, пароль `Deg-Moroz-yvw2sc`
-- UI без слов «(Supabase)» и «пароль» в заголовках; версия (v2.9.3) показывается в левом верхнем углу (индикатор актуальности сборки).
+- UI без слов «(Supabase)» и «пароль» в заголовках; версия (v2.9.4) показывается в левом верхнем углу (индикатор актуальности сборки).
+- **Админка** (#/admin): список записей, ▶ реплей, 🚫/ скрытие, ✓ верификация, ✖ удаление и **✏ правка имени/очков** (v2.9.4, действие `set` в edge-функции admin: имя — санитайз 1..24, очки — целое 0..999999). При смене очков реплей перестаёт сходиться с target — UI предупреждает confirm'ом.
 
 ## 2. Ключи и доступы
 
@@ -42,10 +43,11 @@ angular-app/
   src/app/game/game.component.ts — UI-обвязка: save() c REASONS-подписями, MP3-плеер
                                   (tryStartMp3/nextTrack/syncMp3Volume), replay-хуки, openReplay
   src/app/board/board.component.ts — топ-10, ▶ у топ-3
-  src/app/admin/…               — пароль, жалоб, модерация
+  src/app/admin/…               — пароль, жалоб, модерация, ✏-правка имени/очков (v2.9.4)
   src/styles.css                — #sndBtn top:84px, #trkBtn top:130px, right:12px;
                                   @media(max-width:600px){#trkBtn{display:none}}
 supabase/functions/submit-score/index.ts — серверная валидация (ДЕПЛОЙНУТА и совпадает)
+supabase/functions/admin/index.ts        — модерация: list/replay/hide/show/delete/verify/set/dev (ДЕПЛОЙНУТ, v2.9.4)
 scripts/publish-dist.js  — загрузить dist на Pages (node scripts/publish-dist.js <token> angular-app\dist\angular-app)
 scripts/push-sources.js  — исходники репо одним коммитом (git trees API)
 scripts/deploy-function.js — перезалить edge-функцию (management token)
@@ -122,7 +124,7 @@ node scripts/tools/livecheck.js main.<NEW-hash>.js      :: ждёт 1-5 мин (
 
 ## 9. Текущий статус и следующий ход
 
-**Статус**: v2.9.3 опубликована и live-проверена (бандл `main.eaa88b5d2eac4b80.js`: иглы 2.9.3 ×2, v:7, 1592638078 ×2 (reset + enterReplay), drawEmoji 11, no-round, ?replay=). Тесты 32/32. Исходники запушены.
+**Статус**: v2.9.4 опубликована — в движке изменений нет (всё ещё v7-реплеи, тесты 32/32), добавлена ✏-правка записей в админке (edge-функция admin перезалита: `node scripts/deploy-function.js <SBP_TOKEN> admin`). Новый бандл `main.302e22b9a6b2e2b3.js` (проверить: `node scripts/tools/livecheck.js main.302e22b9a6b2e2b3.js`; иглы прошлых версий — v:7, 1592638078 ×2, drawEmoji 11, no-round, ?replay=). Прежний бандл `main.eaa88b5d2eac4b80.js` удалён delorphan'ом. Исходники запушены.
 
 **Ждём с iPhone**: HUD показывает v2.9.3 → отыграть честно раунд → сохранить → нажать ▶ на своей новой строке: replay должен совпасть **до очка** (нет баннера ⚠). Старый id=24 остаётся с ⚠ — это ожидаемо.
 
