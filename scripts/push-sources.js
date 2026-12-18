@@ -45,7 +45,7 @@ function collect(relDir) {
     "scripts/publish.js", "scripts/publish-dist.js", "scripts/deploy-function.js", "scripts/push-sources.js",
     "scripts/tests/run.js", "scripts/tests/replays.js", "scripts/tests/segmentdiag.js",
     "scripts/tools/livecheck.js", "scripts/tools/delorphan.js", "scripts/tools/subtest.js",
-    "scripts/tools/topestop.js", "scripts/tools/savediag.js",
+    "scripts/tools/topestop.js", "scripts/tools/savediag.js", "scripts/tools/stress.js",
     "HANDOFF.md",
     "SETUP-Supabase.md", "server.js", "admin-redirect.html",
   ];
